@@ -5,156 +5,242 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>S.P.L.I.T - 身份驗證</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        /* 基礎重設與極簡風格 */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif; 
+        }
+        
         body {
-            background: radial-gradient(circle at center, #111029 0%, #09090b 100%);
+            background-color: #ffffff; /* Figma 規範：全白背景 */
             min-height: 100vh;
-            color: #f4f4f5;
+            color: #000000; /* 全黑文字 */
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
         }
+
+        /* 頁面正中間的黑線框框卡片 */
         .auth-card {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 20px;
+            background: #ffffff;
+            border: 2px solid #000000; /* 經典黑線框 */
+            border-radius: 16px; /* 大圓角 */
             width: 100%;
             max-width: 400px;
             padding: 40px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); /* 輕微陰影增加層次感 */
         }
+
+        /* 頂部標題 */
         h3 {
             font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 24px;
+            font-weight: 900; /* 粗體 */
             text-align: center;
-            background: linear-gradient(135deg, #38bdf8 0%, #a855f7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
         }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; font-size: 0.85rem; color: #a1a1aa; margin-bottom: 6px; }
-        input {
+
+        /* 表單區塊排版 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        /* 鋼鐵般的黑色線框輸入框 */
+        .form-control {
             width: 100%;
             padding: 12px 16px;
-            background: rgba(0,0,0,0.2);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px;
-            color: white;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: border-color 0.2s ease;
         }
-        input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
+
+        /* 點選輸入框時亮起 SPLIT 經典綠 */
+        .form-control:focus {
+            outline: none;
+            border-color: #2ca42c;
+        }
+
+        /* 錯誤/成功訊息提示欄 */
+        .message-box {
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            min-height: 20px;
+        }
+        .message-box.error { color: #dc2626; }
+        .message-box.success { color: #16a34a; }
+
+        /* 提交按鈕：完美黑色膠囊圓角 */
         .btn-submit {
             width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
+            padding: 14px;
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 50px; /* 膠囊全圓角 */
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: bold;
             cursor: pointer;
+            transition: all 0.2s ease;
             margin-top: 10px;
-            transition: all 0.3s ease;
         }
-        .btn-submit:hover { transform: translateY(-1px); filter: brightness(1.1); }
-        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .switch-mode { text-align: center; margin-top: 20px; font-size: 0.85rem; color: #71717a; }
-        .switch-mode span { color: #38bdf8; cursor: pointer; text-decoration: underline; }
-        .msg {
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            margin-bottom: 16px;
-            display: none;
+
+        /* 懸停時按鈕轉為主題綠色 */
+        .btn-submit:hover {
+            background-color: #2ca42c;
+            border-color: #2ca42c;
         }
-        .msg.error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; display: block; }
-        .msg.success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #86efac; display: block; }
+
+        .btn-submit:disabled {
+            background-color: #cccccc;
+            border-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* 下方切換模式的小字區 */
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: #555555;
+            font-weight: 600;
+        }
+
+        /* 切換字樣按鈕（綠色高亮、滑過有底線） */
+        .auth-switch span {
+            color: #2ca42c;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 5px;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .auth-switch span:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
+
     <div class="auth-card">
-        <div id="authTitle"><h3>會員註冊</h3></div>
-        <div id="msg" class="msg"></div>
+        <h3 id="cardTitle">歡迎回來</h3>
+        
+        <div class="message-box" id="msgBox"></div>
 
-        <div class="form-group" id="nameGroup">
-            <label for="username">使用者名稱</label>
-            <input type="text" id="username" placeholder="例如：陳聖翰">
+        <div class="form-group" id="usernameGroup" style="display: none;">
+            <label for="usernameInput">使用者名稱</label>
+            <input type="text" id="usernameInput" class="form-control" placeholder="請輸入您希望顯示的暱稱">
         </div>
-        <div class="form-group">
-            <label for="email">電子郵件 (Email)</label>
-            <input type="email" id="email" placeholder="yourname@example.com">
-        </div>
-        <div class="form-group">
-            <label for="password">密碼</label>
-            <input type="password" id="password" placeholder="請輸入密碼（至少6碼）">
-        </div>
-        <button class="btn-submit" id="btnSubmit" onclick="handleSubmit()">建立帳號</button>
 
-        <div class="switch-mode" id="switchPrompt">
-            已經有帳號了？ <span onclick="toggleMode()">切換到登入</span>
+        <div class="form-group">
+            <label for="emailInput">電子郵件</label>
+            <input type="email" id="emailInput" class="form-control" placeholder="example@email.com">
+        </div>
+
+        <div class="form-group">
+            <label for="passwordInput">密碼</label>
+            <input type="password" id="passwordInput" class="form-control" placeholder="請輸入密碼">
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">登入系統</button>
+
+        <div class="auth-switch" id="switchContainer">
+            還沒有帳號嗎？<span onclick="switchMode()">註冊新帳號</span>
         </div>
     </div>
 
     <script>
-        const API = 'http://localhost:3000/api';
-        let isRegisterMode = true;
+        const API = 'http://127.0.0.1:5000/api';
+        let isRegisterMode = false; // 預設為登入頁面
 
-        function showMsg(text, type) {
-            const el = document.getElementById('msg');
-            el.textContent = text;
-            el.className = 'msg ' + type;
-        }
-
-        function toggleMode() {
+        // 切換註冊與登入面板的視覺呈現
+        function switchMode() {
             isRegisterMode = !isRegisterMode;
-            document.getElementById('msg').className = 'msg';
+            
+            const cardTitle = document.getElementById('cardTitle');
+            const usernameGroup = document.getElementById('usernameGroup');
+            const submitBtn = document.getElementById('submitBtn');
+            const switchContainer = document.getElementById('switchContainer');
+            
+            // 清空先前的輸入與提示訊息
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            clearMsg();
+
             if (isRegisterMode) {
-                document.getElementById('authTitle').innerHTML = '<h3>會員註冊</h3>';
-                document.getElementById('nameGroup').style.display = 'block';
-                document.getElementById('btnSubmit').textContent = '建立帳號';
-                document.getElementById('switchPrompt').innerHTML = '已經有帳號了？ <span onclick="toggleMode()">切換到登入</span>';
+                cardTitle.textContent = '會員註冊';
+                usernameGroup.style.display = 'block';
+                submitBtn.textContent = '註冊帳號';
+                switchContainer.innerHTML = '已經有帳號了嗎？<span onclick="switchMode()">切換到登入</span>';
             } else {
-                document.getElementById('authTitle').innerHTML = '<h3>歡迎回來</h3>';
-                document.getElementById('nameGroup').style.display = 'none';
-                document.getElementById('btnSubmit').textContent = '登入系統';
-                document.getElementById('switchPrompt').innerHTML = '還沒有帳號嗎？ <span onclick="toggleMode()">註冊新帳號</span>';
+                cardTitle.textContent = '歡迎回來';
+                usernameGroup.style.display = 'none';
+                submitBtn.textContent = '登入系統';
+                switchContainer.innerHTML = '還沒有帳號嗎？<span onclick="switchMode()">註冊新帳號</span>';
             }
         }
 
-        async function handleSubmit() {
-            const email    = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const btn      = document.getElementById('btnSubmit');
+        function showMsg(text, type) {
+            const box = document.getElementById('msgBox');
+            box.textContent = text;
+            box.className = `message-box ${type}`;
+        }
 
-            if (!email || !password) { showMsg('請填寫所有欄位', 'error'); return; }
+        function clearMsg() {
+            document.getElementById('msgBox').textContent = '';
+        }
+
+        // 處理提交：無痛對接組員寫好的後端登入註冊 API 路由
+        async function handleSubmit() {
+            const btn = document.getElementById('submitBtn');
+            clearMsg();
+
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+
+            if (!email || !password) { showMsg('請填寫所有必要欄位', 'error'); return; }
 
             btn.disabled = true;
-            btn.textContent = '處理中...';
 
             try {
                 if (isRegisterMode) {
-                    const username = document.getElementById('username').value.trim();
-                    if (!username) { showMsg('請填寫使用者名稱', 'error'); btn.disabled = false; btn.textContent = '建立帳號'; return; }
-                    if (password.length < 6) { showMsg('密碼至少需要 6 個字元', 'error'); btn.disabled = false; btn.textContent = '建立帳號'; return; }
+                    const username = document.getElementById('usernameInput').value.trim();
+                    if (!username) { showMsg('請輸入使用者名稱', 'error'); btn.disabled = false; return; }
 
+                    btn.textContent = '正在建立帳號...';
                     const res = await fetch(`${API}/auth/register`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ user_name: username, email, password })
+                        body: JSON.stringify({ username, email, password })
                     });
                     const data = await res.json();
 
-                    if (!res.ok) { showMsg(data.message || '註冊失敗', 'error'); btn.disabled = false; btn.textContent = '建立帳號'; return; }
+                    if (!res.ok) { showMsg(data.message || '註冊失敗，信箱或名稱可能已被使用', 'error'); btn.disabled = false; btn.textContent = '註冊帳號'; return; }
 
                     localStorage.setItem('split_token', data.token);
                     localStorage.setItem('split_user', JSON.stringify(data.user));
                     showMsg('註冊成功！正在跳轉...', 'success');
+                    
+                    // 成功後跳轉到 2.記帳空間面板
                     setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
 
                 } else {
+                    btn.textContent = '正在驗證登入...';
                     const res = await fetch(`${API}/auth/login`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -167,6 +253,8 @@
                     localStorage.setItem('split_token', data.token);
                     localStorage.setItem('split_user', JSON.stringify(data.user));
                     showMsg('登入成功！正在跳轉...', 'success');
+                    
+                    // 成功後跳轉到 2.記帳空間面板
                     setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
                 }
             } catch (err) {
@@ -176,11 +264,17 @@
             }
         }
 
-        // Enter 鍵送出
-        document.addEventListener('keydown', e => { if (e.key === 'Enter') handleSubmit(); });
+        // 綁定鍵盤 Enter 鍵方便快速送出
+        document.addEventListener('keydown', e => { 
+            if (e.key === 'Enter') handleSubmit(); 
+        });
 
-        // 已登入就直接跳轉
-        if (localStorage.getItem('split_token')) window.location.href = 'dashboard.html';
+        // 安全防護機制：如果本來就已經是登入狀態，直接送回 dashboard.html 
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('split_token')) {
+                window.location.href = 'dashboard.html';
+            }
+        });
     </script>
 </body>
 </html>

@@ -3,280 +3,429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S.P.L.I.T - Dashboard</title>
+    <title>S.P.L.I.T - 紀錄空間</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background: #09090b; color: #f4f4f5; min-height: 100vh; padding: 40px; }
+        /* 基礎重設與極簡風格 */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif; 
+        }
+        
+        body { 
+            background: #ffffff; /* Figma 規範：全白背景 */
+            color: #000000; /* 全黑文字 */
+            min-height: 100vh; 
+            padding: 40px; 
+        }
+
+        /* 頂部導覽列 */
         .header {
-            max-width: 1200px; margin: 0 auto 40px auto;
-            display: flex; justify-content: space-between; align-items: center;
+            max-width: 1200px; 
+            margin: 0 auto 50px auto;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
         }
+
+        /* Figma 規範：左上角綠底白粗體字標題 */
         h2 {
-            font-size: 2.2rem; font-weight: 800;
-            background: linear-gradient(135deg, #38bdf8 0%, #a855f7 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-size: 2rem; 
+            font-weight: 900;
+            background-color: #2ca42c; /* SPLIT 主題綠 */
+            color: #ffffff; 
+            padding: 8px 24px;
+            border-radius: 4px;
+            letter-spacing: 1px;
         }
-        .header-right { display: flex; align-items: center; gap: 16px; }
-        .user-profile { color: #a1a1aa; font-size: 0.9rem; }
+
+        /* 右側登出與使用者資訊 */
+        .header-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+        .user-profile { 
+            color: #555555; 
+            font-size: 0.95rem; 
+            font-weight: 600;
+        }
         .btn-logout {
-            padding: 8px 16px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
-            color: #a1a1aa; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+            padding: 8px 18px; 
+            background: #ffffff; 
+            color: #000000;
+            border: 2px solid #000000; 
+            border-radius: 50px; /* 膠囊圓角 */
+            cursor: pointer; 
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
         }
-        .btn-logout:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
-        .grid-container {
-            max-width: 1200px; margin: 0 auto;
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;
+        .btn-logout:hover { 
+            background: #f4f4f5; 
         }
+
+        /* 空間網格排版 */
+        .main-content { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .spaces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        /* 大大方塊的空間按鈕樣式 */
         .space-card {
-            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 16px; padding: 30px 24px; min-height: 160px;
-            display: flex; flex-direction: column; justify-content: space-between;
-            cursor: pointer; transition: all 0.3s ease;
-            text-decoration: none; color: inherit; position: relative;
+            background: #ffffff;
+            border: 2px solid #000000; /* 黑線框大方塊 */
+            border-radius: 16px; /* 大圓角方塊 */
+            aspect-ratio: 1 / 1; /* 確保絕對是正方形 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            text-decoration: none;
+            color: #000000;
         }
         .space-card:hover {
-            transform: translateY(-4px); background: rgba(255,255,255,0.06);
-            border-color: rgba(56,189,248,0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: #2ca42c; /* 懸停時變主題綠 */
         }
-        .space-card.owner { border-left: 4px solid #38bdf8; }
-        .space-name { font-size: 1.3rem; font-weight: 600; color: #f4f4f5; margin-bottom: 8px; }
-        .space-meta { display: flex; justify-content: space-between; align-items: center; }
-        .space-type { font-size: 0.8rem; color: #71717a; text-transform: uppercase; letter-spacing: 1px; }
-        .space-members { font-size: 0.8rem; color: #52525b; }
-        .invite-btn {
-            margin-top: 12px; padding: 6px 12px; background: rgba(56,189,248,0.1);
-            border: 1px solid rgba(56,189,248,0.2); border-radius: 6px;
-            color: #38bdf8; font-size: 0.78rem; cursor: pointer; transition: all 0.2s;
-            width: fit-content;
+        .space-name { 
+            font-size: 1.3rem; 
+            font-weight: 800; 
+            word-break: break-all;
         }
-        .invite-btn:hover { background: rgba(56,189,248,0.2); }
-        .add-card {
-            background: transparent; border: 2px dashed rgba(255,255,255,0.15);
-            border-radius: 16px; display: flex; justify-content: center; align-items: center;
-            font-size: 3rem; color: #71717a; cursor: pointer; transition: all 0.3s ease; min-height: 160px;
+        .space-meta { 
+            font-size: 0.85rem; 
+            color: #666666; 
+            font-weight: 500;
         }
-        .add-card:hover { border-color: #a855f7; color: #a855f7; background: rgba(168,85,247,0.02); }
-        .loading { text-align: center; color: #52525b; padding: 60px; font-size: 1.1rem; }
 
-        /* Modal */
+        /* 淺色的大方形加號按鈕 */
+        .btn-add-space {
+            background: #f4f4f5; /* 淺色大方形 */
+            border: 2px dashed #cccccc; /* 虛線框增加點選感 */
+            border-radius: 16px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem; /* 大大的加號 */
+            color: #888888;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-add-space:hover {
+            background: #e4e4e7;
+            color: #2ca42c;
+            border-color: #2ca42c;
+        }
+
+        /* 彈出視窗 Overlay (背景變暗) */
         .modal-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-            justify-content: center; align-items: center; z-index: 100;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.4); /* 背景半透明 */
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: all 0.2s ease;
         }
-        .modal-overlay.open { display: flex; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* 彈出視窗本體 */
         .modal {
-            background: #18181b; border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 16px; padding: 32px; width: 100%; max-width: 420px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            background: #ffffff; 
+            border: 2px solid #000000; 
+            border-radius: 16px;
+            width: 100%; max-width: 440px; 
+            padding: 30px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            transform: scale(0.95); transition: all 0.2s ease;
         }
-        .modal h4 { font-size: 1.2rem; margin-bottom: 20px; color: #f4f4f5; }
-        .modal input {
-            width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
-            color: white; font-size: 0.95rem; margin-bottom: 16px;
+        .modal-overlay.active .modal { transform: scale(1); }
+
+        /* 創建與加入的 Tab 分頁按鈕 */
+        .modal-tabs { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 25px; 
+            border-bottom: 2px solid #f4f4f5;
+            padding-bottom: 10px;
         }
-        .modal input:focus { outline: none; border-color: #38bdf8; }
-        .modal-btns { display: flex; gap: 12px; justify-content: flex-end; }
-        .modal-btns button {
-            padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+        .modal-tab {
+            font-size: 1.1rem; font-weight: 800; color: #888888;
+            cursor: pointer; background: none; border: none; padding: 5px 10px;
+            transition: all 0.2s ease;
         }
-        .btn-cancel { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #a1a1aa; }
-        .btn-cancel:hover { background: rgba(255,255,255,0.05); }
-        .btn-confirm { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border: none; }
-        .btn-confirm:hover { filter: brightness(1.1); }
-        .modal-tabs { display: flex; gap: 0; margin-bottom: 20px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
-        .modal-tab { flex: 1; padding: 8px; text-align: center; cursor: pointer; font-size: 0.85rem; color: #71717a; background: transparent; border: none; transition: all 0.2s; }
-        .modal-tab.active { background: rgba(56,189,248,0.15); color: #38bdf8; }
-        .msg { padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 12px; display: none; }
-        .msg.error { background: rgba(239,68,68,0.15); color: #fca5a5; display: block; }
-        .msg.success { background: rgba(34,197,94,0.15); color: #86efac; display: block; }
+        .modal-tab.active { 
+            color: #2ca42c; /* 啟動的選項變綠色 */
+            border-bottom: 3px solid #2ca42c;
+        }
+
+        /* 表單內容排版 */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { 
+            display: block; margin-bottom: 8px; 
+            font-weight: bold; font-size: 0.95rem; 
+        }
+        .form-control {
+            width: 100%; padding: 12px; 
+            border: 2px solid #000000; border-radius: 8px;
+            font-size: 1rem; font-weight: 500;
+        }
+        .form-control:focus { outline: none; border-color: #2ca42c; }
+        
+        /* 勾選框排版 */
+        .checkbox-group { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .checkbox-group input { width: 18px; height: 18px; accent-color: #2ca42c; }
+
+        /* 彈出視窗按鈕群組 */
+        .modal-footer { 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 12px; 
+            margin-top: 30px; 
+        }
+        .btn-modal {
+            padding: 10px 24px; font-weight: bold; font-size: 0.95rem;
+            border-radius: 50px; cursor: pointer; border: 2px solid #000000;
+            transition: all 0.2s ease;
+        }
+        .btn-modal-cancel { background: #ffffff; color: #000000; }
+        .btn-modal-cancel:hover { background: #f4f4f5; }
+        
+        /* 右下角「加入/創建」按鈕 */
+        .btn-modal-submit { background: #000000; color: #ffffff; }
+        .btn-modal-submit:hover { background: #2ca42c; border-color: #2ca42c; }
+
+        /* 錯誤/成功訊息提示小字 */
+        .modal-msg { font-size: 0.9rem; margin-top: 10px; font-weight: bold; text-align: center; }
+        .modal-msg.error { color: #dc2626; }
+        .modal-msg.success { color: #16a34a; }
     </style>
 </head>
 <body>
 
-<div class="header">
-    <h2>S.P.L.I.T 工作空間</h2>
-    <div class="header-right">
-        <div class="user-profile" id="userGreeting">載入中...</div>
-        <button class="btn-logout" onclick="logout()">登出</button>
-    </div>
-</div>
-
-<div class="grid-container" id="spaceGrid">
-    <div class="loading">載入空間中...</div>
-</div>
-
-<!-- 建立/加入空間 Modal -->
-<div class="modal-overlay" id="spaceModal">
-    <div class="modal">
-        <h4>管理空間</h4>
-        <div class="modal-tabs">
-            <button class="modal-tab active" onclick="switchTab('create')">建立新空間</button>
-            <button class="modal-tab" onclick="switchTab('join')">加入空間</button>
-        </div>
-        <div id="msg" class="msg"></div>
-
-        <div id="createPanel">
-            <input type="text" id="newSpaceName" placeholder="空間名稱，例如：202 室友合租">
-            <label style="display:flex;align-items:center;gap:8px;color:#a1a1aa;font-size:0.85rem;margin-bottom:16px;cursor:pointer;">
-                <input type="checkbox" id="isPublic" style="width:auto;margin:0;"> 公開空間
-            </label>
-        </div>
-        <div id="joinPanel" style="display:none;">
-            <input type="text" id="inviteCodeInput" placeholder="請輸入邀請碼">
-        </div>
-
-        <div class="modal-btns">
-            <button class="btn-cancel" onclick="closeModal()">取消</button>
-            <button class="btn-confirm" id="modalConfirmBtn" onclick="confirmModal()">建立</button>
+    <div class="header">
+        <h2>紀錄空間</h2>
+        <div class="header-right">
+            <span class="user-profile" id="userDisplay">正在載入...</span>
+            <button class="btn-logout" onclick="logout()">登出</button>
         </div>
     </div>
-</div>
 
-<script>
-    const API = 'http://localhost:3000/api';
-    let token = localStorage.getItem('split_token');
-    let currentTab = 'create';
+    <div class="main-content">
+        <div class="spaces-grid" id="spacesContainer">
+            </div>
+    </div>
 
-    // 未登入跳轉
-    if (!token) { window.location.href = 'auth.html'; }
+    <div class="modal-overlay" id="spaceModal">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-tabs">
+                <button class="modal-tab active" id="tabCreate" onclick="switchModalTab('create')">創建空間</button>
+                <button class="modal-tab" id="tabJoin" onclick="switchModalTab('join')">加入空間</button>
+            </div>
 
-    const user = JSON.parse(localStorage.getItem('split_user') || '{}');
-    document.getElementById('userGreeting').textContent = `歡迎回來，${user.username || '使用者'}`;
-
-    function authHeaders() {
-        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
-    }
-
-    function logout() {
-        localStorage.removeItem('split_token');
-        localStorage.removeItem('split_user');
-        window.location.href = 'auth.html';
-    }
-
-    async function loadSpaces() {
-        try {
-            const res = await fetch(`${API}/spaces`, { headers: authHeaders() });
-            if (res.status === 401) { logout(); return; }
-            const data = await res.json();
-            renderSpaces(data.spaces || []);
-        } catch (err) {
-            document.getElementById('spaceGrid').innerHTML = '<div class="loading">無法連線到伺服器</div>';
-        }
-    }
-
-    function renderSpaces(spaces) {
-        const grid = document.getElementById('spaceGrid');
-        grid.innerHTML = '';
-
-        spaces.forEach(s => {
-            const card = document.createElement('div');
-            card.className = `space-card ${s.role === 'owner' ? 'owner' : ''}`;
-            card.innerHTML = `
-                <div>
-                    <div class="space-name">${s.space_name}</div>
-                    <div class="space-meta">
-                        <span class="space-type">${s.role === 'owner' ? '擁有者' : '成員'}</span>
-                        <span class="space-members">${s.member_count} 人</span>
-                    </div>
+            <div id="formCreate">
+                <div class="form-group">
+                    <label>空間名稱</label>
+                    <input type="text" class="form-control" id="spaceNameInput" placeholder="例如：519寢室、墾丁旅遊">
                 </div>
-                ${s.role === 'owner' ? `<div class="invite-btn" onclick="copyInvite(event,'${s.space_id}')">📋 複製邀請碼</div>` : ''}
-            `;
-            grid.appendChild(card);
-        });
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="isPublicCheckbox">
+                        <span>開啟公開空間（允許他人檢視）</span>
+                    </label>
+                </div>
+            </div>
 
-        const addCard = document.createElement('div');
-        addCard.className = 'add-card';
-        addCard.textContent = '+';
-        addCard.onclick = () => document.getElementById('spaceModal').classList.add('open');
-        grid.appendChild(addCard);
-    }
+            <div id="formJoin" style="display: none;">
+                <div class="form-group">
+                    <label>房間邀請碼</label>
+                    <input type="text" class="form-control" id="inviteCodeInput" placeholder="請輸入 64 字元內房間邀請碼">
+                </div>
+            </div>
 
-    async function copyInvite(e, spaceId) {
-        e.stopPropagation();
-        try {
-            const res = await fetch(`${API}/spaces/${spaceId}`, { headers: authHeaders() });
-            const data = await res.json();
-            const code = data.space?.invite_code;
-            if (code) {
-                await navigator.clipboard.writeText(code);
-                alert(`邀請碼已複製：\n${code}`);
-            }
-        } catch (err) { alert('複製失敗，請重試'); }
-    }
+            <div class="modal-msg" id="modalMsg"></div>
 
-    function switchTab(tab) {
-        currentTab = tab;
-        document.querySelectorAll('.modal-tab').forEach((t, i) => {
-            t.classList.toggle('active', (i === 0 && tab === 'create') || (i === 1 && tab === 'join'));
-        });
-        document.getElementById('createPanel').style.display = tab === 'create' ? 'block' : 'none';
-        document.getElementById('joinPanel').style.display  = tab === 'join'   ? 'block' : 'none';
-        document.getElementById('modalConfirmBtn').textContent = tab === 'create' ? '建立' : '加入';
-        document.getElementById('msg').className = 'msg';
-    }
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-modal btn-modal-submit" id="modalSubmitBtn" onclick="createOrJoinSpace()">加入</button>
+            </div>
+        </div>
+    </div>
 
-    function closeModal() {
-        document.getElementById('spaceModal').classList.remove('open');
-        document.getElementById('newSpaceName').value = '';
-        document.getElementById('inviteCodeInput').value = '';
-        document.getElementById('msg').className = 'msg';
-    }
+    <script>
+        const API = 'http://127.0.0.1:5000/api';
+        let currentMode = 'create'; // 'create' 或 'join'
 
-    function showModalMsg(text, type) {
-        const el = document.getElementById('msg');
-        el.textContent = text;
-        el.className = 'msg ' + type;
-    }
-
-    async function confirmModal() {
-        const btn = document.getElementById('modalConfirmBtn');
-        btn.disabled = true;
-
-        try {
-            if (currentTab === 'create') {
-                const name = document.getElementById('newSpaceName').value.trim();
-                const isPublic = document.getElementById('isPublic').checked;
-                if (!name) { showModalMsg('請輸入空間名稱', 'error'); btn.disabled = false; return; }
-
-                const res = await fetch(`${API}/spaces`, {
-                    method: 'POST', headers: authHeaders(),
-                    body: JSON.stringify({ space_name: name, is_public: isPublic })
-                });
-                const data = await res.json();
-                if (!res.ok) { showModalMsg(data.message || '建立失敗', 'error'); btn.disabled = false; return; }
-
-                showModalMsg(`空間「${name}」建立成功！`, 'success');
-                setTimeout(() => { closeModal(); loadSpaces(); }, 800);
-
-            } else {
-                const code = document.getElementById('inviteCodeInput').value.trim();
-                if (!code) { showModalMsg('請輸入邀請碼', 'error'); btn.disabled = false; return; }
-
-                const res = await fetch(`${API}/spaces/join`, {
-                    method: 'POST', headers: authHeaders(),
-                    body: JSON.stringify({ invite_code: code })
-                });
-                const data = await res.json();
-                if (!res.ok) { showModalMsg(data.message || '加入失敗，邀請碼無效', 'error'); btn.disabled = false; return; }
-
-                showModalMsg(data.message || '加入成功！', 'success');
-                setTimeout(() => { closeModal(); loadSpaces(); }, 800);
-            }
-        } catch (err) {
-            showModalMsg('無法連線到伺服器', 'error');
-            btn.disabled = false;
+        function authHeaders() {
+            const token = localStorage.getItem('split_token');
+            return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
         }
-    }
 
-    // 點擊 overlay 關閉 modal
-    document.getElementById('spaceModal').addEventListener('click', function(e) {
-        if (e.target === this) closeModal();
-    });
+        // 頁面初始化驗證
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('split_token');
+            const user = localStorage.getItem('split_user');
+            if (!token) { location.href = 'auth.html'; return; }
+            if (user) { document.getElementById('userDisplay').textContent = `Hi, ${user}`; }
+            loadSpaces();
+        });
 
-    loadSpaces();
-</script>
+        function logout() {
+            localStorage.clear();
+            location.href = 'auth.html';
+        }
+
+        // 撈取資料庫所有空間並動態排版
+        async function loadSpaces() {
+            const container = document.getElementById('spacesContainer');
+            container.innerHTML = '<div style="color:#666; font-weight:600;">空間載入中...</div>';
+
+            try {
+                const res = await fetch(`${API}/spaces`, { method: 'GET', headers: authHeaders() });
+                if (!res.ok) { container.innerHTML = '<div style="color:red;">載入失敗，請重新登入</div>'; return; }
+                const spaces = await res.json();
+
+                container.innerHTML = '';
+
+                // 細節落實：最前方固定鎖定一個「個人紀錄空間」
+                const personalCard = document.createElement('a');
+                personalCard.href = `space.html?id=personal`; // 點擊跳轉到獨立的記帳空間
+                personalCard.className = 'space-card';
+                personalCard.innerHTML = `
+                    <div class="space-name">個人</div>
+                    <div class="space-meta">專屬私密記帳 · 不可邀請</div>
+                `;
+                container.appendChild(personalCard);
+
+                // 渲染從資料庫撈出來的其他群組空間方塊
+                spaces.forEach(sp => {
+                    const card = document.createElement('a');
+                    card.href = `space.html?id=${sp.space_id}`; // 點擊任何空間大方塊，跳轉並帶入空間 ID
+                    card.className = 'space-card';
+                    card.innerHTML = `
+                        <div class="space-name">${escapeHtml(sp.space_name)}</div>
+                        <div class="space-meta">${sp.is_public ? '公開空間' : '私有群組'}</div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // 補上最後一個「淺色的大方形加號按鈕」
+                const addBtn = document.createElement('div');
+                addBtn.className = 'btn-add-space';
+                addBtn.textContent = '+';
+                addBtn.onclick = openModal;
+                container.appendChild(addBtn);
+
+            } catch (err) {
+                container.innerHTML = '<div style="color:red;">伺服器連線失敗</div>';
+            }
+        }
+
+        // 彈出視窗內部切換標籤：創建空間 / 加入空間
+        function switchModalTab(mode) {
+            currentMode = mode;
+            const tabCreate = document.getElementById('tabCreate');
+            const tabJoin = document.getElementById('tabJoin');
+            const formCreate = document.getElementById('formCreate');
+            const formJoin = document.getElementById('formJoin');
+            const submitBtn = document.getElementById('modalSubmitBtn');
+            
+            clearModalMsg();
+
+            if (mode === 'create') {
+                tabCreate.className = 'modal-tab active';
+                tabJoin.className = 'modal-tab';
+                formCreate.style.display = 'block';
+                formJoin.style.display = 'none';
+                submitBtn.textContent = '創建';
+            } else {
+                tabCreate.className = 'modal-tab';
+                tabJoin.className = 'modal-tab active';
+                formCreate.style.display = 'none';
+                formJoin.style.display = 'block';
+                submitBtn.textContent = '加入'; // 右下角加入按鈕
+            }
+        }
+
+        function openModal() {
+            document.getElementById('spaceModal').classList.add('active');
+            switchModalTab('create');
+        }
+
+        function closeModal() {
+            document.getElementById('spaceModal').classList.remove('active');
+            document.getElementById('spaceNameInput').value = '';
+            document.getElementById('inviteCodeInput').value = '';
+            document.getElementById('isPublicCheckbox').checked = false;
+            clearModalMsg();
+        }
+
+        function showModalMsg(text, type) {
+            const msg = document.getElementById('modalMsg');
+            msg.textContent = text;
+            msg.className = `modal-msg ${type}`;
+        }
+        function clearModalMsg() { document.getElementById('modalMsg').textContent = ''; }
+
+        // 送出資料給組員的 API 進行串接
+        async function createOrJoinSpace() {
+            const btn = document.getElementById('modalSubmitBtn');
+            btn.disabled = true;
+            clearModalMsg();
+
+            try {
+                if (currentMode === 'create') {
+                    const name = document.getElementById('spaceNameInput').value.trim();
+                    if (!name) { showModalMsg('請輸入空間名稱', 'error'); btn.disabled = false; return; }
+                    const isPublic = document.getElementById('isPublicCheckbox').checked;
+
+                    const res = await fetch(`${API}/spaces`, {
+                        method: 'POST', headers: authHeaders(),
+                        body: JSON.stringify({ space_name: name, is_public: isPublic })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) { showModalMsg(data.message || '建立失敗', 'error'); btn.disabled = false; return; }
+
+                    showModalMsg(`空間「${name}」建立成功！`, 'success');
+                    setTimeout(() => { closeModal(); loadSpaces(); }, 800);
+
+                } else {
+                    const code = document.getElementById('inviteCodeInput').value.trim();
+                    if (!code) { showModalMsg('請輸入邀請碼', 'error'); btn.disabled = false; return; }
+
+                    // 修正後：移除 \n 與多餘的 🚀 }); 確保語法完全正確
+                    const res = await fetch(`${API}/spaces/join`, {
+                        method: 'POST', 
+                        headers: authHeaders(),
+                        body: JSON.stringify({ invite_code: code })
+                    });
+                    
+                    const data = await res.json();
+                    if (!res.ok) { showModalMsg(data.message || '加入失敗，邀請碼無效', 'error'); btn.disabled = false; return; }
+
+                    showModalMsg(data.message || '加入成功！', 'success');
+                    setTimeout(() => { closeModal(); loadSpaces(); }, 800);
+                }
+            } catch (err) {
+                showModalMsg('無法連線到伺服器', 'error');
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('spaceModal').addEventListener('click', closeModal);
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
 </body>
 </html>

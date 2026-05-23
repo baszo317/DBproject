@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.P.L.I.T - 記帳空間</title>
+    <style>
+        /* 基礎重設與全白極簡風 */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif; 
+        }
+        
+        body { 
+            background: #ffffff; /* 全白背景 */
+            color: #000000; 
+            min-height: 100vh; 
+            display: flex;
+        }
+
+        /* 左側固定導覽列 */
+        .sidebar {
+            width: 280px;
+            border-right: 2px solid #000000; /* 經典黑線框邊界 */
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* 讓 Back 按鈕被推到最下方 */
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            background: #ffffff;
+        }
+
+        /* 左上角綠底白粗體字空間標題 */
+        .space-title {
+            font-size: 1.8rem; 
+            font-weight: 900;
+            background-color: #2ca42c; /* SPLIT 主題綠 */
+            color: #ffffff; 
+            padding: 8px 20px;
+            border-radius: 4px;
+            word-break: break-all;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* 導覽按鈕列表 */
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        /* 滑過與啟動時的綠色高亮 */
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ca42c;
+            color: #ffffff;
+            border-color: #2ca42c;
+        }
+
+        /* 左下角 Back 按鈕：全黑膠囊 */
+        .btn-back {
+            padding: 12px;
+            background: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-top: 20px;
+        }
+        .btn-back:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        /* 右側主要面板呈現區 */
+        .main-panel {
+            margin-left: 280px; /* 留出左側 sidebar 的寬度 */
+            flex-grow: 1;
+            padding: 40px 50px;
+            max-width: 1000px;
+        }
+
+        /* 面板隱藏機制 (預設隱藏，有 active 才會顯示) */
+        .panel-content {
+            display: none;
+        }
+        .panel-content.active {
+            display: block;
+        }
+
+        .panel-header {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #000000;
+            padding-bottom: 8px;
+        }
+
+        /* 表單區塊（黑線框風格） */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            background: #f9f9f9;
+            padding: 24px;
+            border: 2px solid #000000;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            padding: 10px;
+            border: 2px solid #000000;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #ffffff;
+        }
+        .form-control:focus { outline: none; border-color: #2ca42c; }
+
+        /* 表單送出按鈕：右下角對齊 */
+        .form-submit-container {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .btn-submit {
+            padding: 10px 24px;
+            background: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-submit:hover { background: #2ca42c; border-color: #2ca42c; }
+
+        /* 經典極簡表格設計 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .data-table th, .data-table td {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 14px;
+            text-align: left;
+        }
+        .data-table th {
+            background: #f4f4f5;
+            font-weight: bold;
+        }
+        .badge-income { color: #16a34a; font-weight: bold; }
+        .badge-expense { color: #dc2626; font-weight: bold; }
+
+        /* 還款按鈕 */
+        .btn-pay {
+            padding: 4px 12px;
+            background: #ffffff;
+            border: 1.5px solid #000000;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-pay:hover { background: #2ca42c; color: white; border-color: #2ca42c; }
+
+        /* 趣味性：欠債大王看板元件 */
+        .debt-king-card {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .king-crown { font-size: 2.5rem; }
+        .king-info h4 { font-size: 1.1rem; color: #b45309; font-weight: 800; }
+        .king-info p { font-size: 0.95rem; color: #78350f; margin-top: 4px; }
+
+        /* 預算監控進度條元件 */
+        .budget-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            border: 2px solid #000000;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .summary-box .amount { font-size: 1.5rem; font-weight: 900; margin-top: 8px; }
+        
+        .progress-container {
+            background: #e4e4e7;
+            border-radius: 50px;
+            height: 20px;
+            width: 100%;
+            overflow: hidden;
+            margin: 15px 0 30px 0;
+            border: 1px solid #000000;
+        }
+        .progress-bar {
+            background: #2ca42c; /* 正常綠色 */
+            height: 100%;
+            width: 65%; /* 靜態死資料進度，之後會用 JS 控制長度 */
+            transition: width 0.3s ease;
+        }
+        /* 超支警告變紅 */
+        .progress-bar.danger { background: #dc2626; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div>
+            <div class="space-title" id="renderSpaceName">載入空間...</div>
+            
+            <div class="nav-menu">
+                <button class="nav-btn active" onclick="switchPanel('transactions')">紀錄收支明細</button>
+                <button class="nav-btn" onclick="switchPanel('items')">分攤公共財</button>
+                <button class="nav-btn" onclick="switchPanel('debts')">追蹤與紀錄債務</button>
+                <button class="nav-btn" onclick="switchPanel('budgets')">設定與監控預算</button>
+            </div>
+        </div>
+
+        <a href="dashboard.html" class="btn-back">Back</a>
+    </div>
+
+
+    <div class="main-panel">
+
+        <div id="panel-transactions" class="panel-content active">
+            <div class="panel-header">收支明細紀錄</div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>交易類型</label>
+                    <select class="form-control" id="txType">
+                        <option value="expense">支出</option>
+                        <option value="income">收入</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>金額</label>
+                    <input type="number" class="form-control" id="txAmount" placeholder="請輸入金額">
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" class="form-control" id="txDate">
+                </div>
+                <div class="form-group">
+                    <label>分類</label>
+                    <select class="form-control" id="txCategory">
+                        <option value="1">飲食</option>
+                        <option value="2">娛樂</option>
+                        <option value="3">水電開銷</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>說明/備註</label>
+                    <input type="text" class="form-control" id="txDesc" placeholder="例如：買午餐、繳交公費">
+                </div>
+                <div class="form-submit-container">
+                    <button class="btn-submit" onclick="addTransaction()">送出記帳</button>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>類型</th>
+                        <th>分類</th>
+                        <th>說明</th>
+                        <th>金額</th>
+                    </tr>
+                </thead>
+                <tbody id="txTableBody">
+                    <tr>
+                        <td>2026-05-20</td>
+                        <td><span class="badge-expense">支出</span></td>
+                        <td>飲食</td>
+                        <td>麥當勞晚餐</td>
+                        <td>$145</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <div id="panel-items" class="panel-content">
+            <div class="panel-header">共用公共財分攤</div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>物品名稱</label>
+                    <input type="text" class="form-control" id="itemName" placeholder="例如：好市多衛生紙">
+                </div>
+                <div class="form-group">
+                    <label>單價</label>
+                    <input type="number" class="form-control" id="itemPrice" placeholder="單件金額">
+                </div>
+                <div class="form-group">
+                    <label>數量</label>
+                    <input type="number" class="form-control" id="itemQty" value="1">
+                </div>
+                <div class="form-group">
+                    <label>購買者 (代墊人)</label>
+                    <select class="form-control" id="itemBuyer">
+                        <option value="1">陳聖翰</option>
+                        <option value="2">呂宥侖</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>持有者 (保管人)</label>
+                    <select class="form-control" id="itemHolder">
+                        <option value="1">陳聖翰</option>
+                        <option value="2">呂宥侖</option>
+                    </select>
+                </div>
+                <div class="form-submit-container">
+                    <button class="btn-submit" onclick="addSharedItem()">新增品項並自動拆帳</button>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>物品名稱</th>
+                        <th>總價</th>
+                        <th>代墊代買人</th>
+                        <th>現持有保管人</th>
+                        <th>建立時間</th>
+                    </tr>
+                </thead>
+                <tbody id="itemTableBody">
+                    <tr>
+                        <td>客廳大公用垃圾袋</td>
+                        <td>$120 (單價:60 x 2)</td>
+                        <td>呂宥侖</td>
+                        <td>陳聖翰</td>
+                        <td>2026-05-18</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <div id="panel-debts" class="panel-content">
+            <div class="panel-header">債務追蹤看板</div>
+
+            <div class="debt-king-card">
+                <div class="king-crown">👑</div>
+                <div class="king-info">
+                    <h4>本月全房欠債大王</h4>
+                    <p id="debtKingDisplay">目前由 <strong style="color:red;">呂宥侖</strong> 遙遙領先，累計未結清債務達 <strong style="font-size:1.1rem;">$1,420</strong> 元！</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>欠債者 (Debtor)</label>
+                    <select class="form-control" id="debtorId">
+                        <option value="2">呂宥侖</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>債主 (Creditor)</label>
+                    <select class="form-control" id="creditorId">
+                        <option value="1">陳聖翰</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>欠債金額</label>
+                    <input type="number" class="form-control" id="debtAmount" placeholder="請輸入金額">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>原因/事件</label>
+                    <input type="text" class="form-control" id="debtReason" placeholder="例如：昨天晚餐幫忙代墊、借現金">
+                </div>
+                <div class="form-submit-container">
+                    <button class="btn-submit" onclick="addManualDebt()">補登個人債務</button>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>債務人(欠錢)</th>
+                        <th>債權人(債主)</th>
+                        <th>剩餘應還金額</th>
+                        <th>原因來源</th>
+                        <th>狀態</th>
+                        <th>操作動作</th>
+                    </tr>
+                </thead>
+                <tbody id="debtTableBody">
+                    <tr>
+                        <td>呂宥侖</td>
+                        <td>陳聖翰</td>
+                        <td style="color:#dc2626; font-weight:bold;">$40</td>
+                        <td>分攤項目:客廳大公用垃圾袋</td>
+                        <td><span style="color:#b45309; font-weight:bold;">未結清</span></td>
+                        <td><button class="btn-pay" onclick="payDebt(1)">確認還款</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <div id="panel-budgets" class="panel-content">
+            <div class="panel-header">月度預算與監控</div>
+
+            <div class="budget-summary">
+                <div class="summary-box">
+                    <div>目前已設定總預算</div>
+                    <div class="amount" id="budgetLimit">$10,000</div>
+                </div>
+                <div class="summary-box">
+                    <div>本期累積總開銷</div>
+                    <div class="amount" id="budgetSpent" style="color:#dc2626;">$6,500</div>
+                </div>
+                <div class="summary-box">
+                    <div>剩餘可用額度</div>
+                    <div class="amount" id="budgetRemain" style="color:#16a34a;">$3,500</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="budgetProgressBar"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>預算名稱說明</label>
+                    <input type="text" class="form-control" id="budgetName" placeholder="例如：五月份總預算、飲食上限">
+                </div>
+                <div class="form-group">
+                    <label>預算金額</label>
+                    <input type="number" class="form-control" id="budgetAmountInput" placeholder="請輸入金額上限">
+                </div>
+                <div class="form-group">
+                    <label>預算限制特定分類 (選填)</label>
+                    <select class="form-control" id="budgetCategory">
+                        <option value="all">不限種類 (全空間不分類上限)</option>
+                        <option value="1">飲食</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>開始日期</label>
+                    <input type="date" class="form-control" id="budgetStart">
+                </div>
+                <div class="form-group">
+                    <label>結束日期</label>
+                    <input type="date" class="form-control" id="budgetEnd">
+                </div>
+                <div class="form-submit-container">
+                    <button class="btn-submit" onclick="addBudget()">建立監控預算</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. 面板切換核心邏輯 (SPA 機制)
+        function switchPanel(panelId) {
+            // 隱藏所有面板
+            const panels = document.querySelectorAll('.panel-content');
+            panels.forEach(p => p.classList.remove('active'));
+            
+            // 取消所有選單按鈕的 active 綠色高亮
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            
+            // 顯示點選的面板
+            document.getElementById(`panel-${panelId}`).classList.add('active');
+            
+            // 讓對應的選單按鈕變綠色
+            event.currentTarget.classList.add('active');
+
+            // 提示組員：可以在這裡根據切換到的 panelId 去載入對應的 API 數據更新畫面
+            console.log(`已成功切換至面板: ${panelId}。組員可以在這裡呼叫相關的載入函式！`);
+        }
+
+        // 2. 初始化流程 (獲取 URL 所夾帶的 space_id 並驗證)
+        let currentSpaceId = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentSpaceId = urlParams.get('id'); // 從網址提取 ?id=xxx
+            
+            if (!currentSpaceId) {
+                alert('無效的空間連結，返回大廳！');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // 如果是個人空間，可以隱藏分攤公共財和債務功能 (非強制，由組員依後端決定)
+            if (currentSpaceId === 'personal') {
+                document.getElementById('renderSpaceName').textContent = '個人獨立空間';
+            } else {
+                document.getElementById('renderSpaceName').textContent = `群組空間 (#${currentSpaceId})`;
+            }
+
+            // ⚠️ 貼心通知：此處可呼叫初始化函式撈取房間基本資料，例如群組成員下拉選單
+        });
+
+
+        /* =====================================================================
+           🚀 如下為預留給後端組員進行 fetch() 連線對接的 JavaScript 功能殼：
+           ===================================================================== */
+
+        // 對應 transactions.js 的 POST 新增收支
+        async function addTransaction() {
+            const type = document.getElementById('txType').value;
+            const amount = document.getElementById('txAmount').value;
+            const date = document.getElementById('txDate').value;
+            const category = document.getElementById('txCategory').value;
+            const desc = document.getElementById('txDesc').value;
+
+            console.log('【發送收支紀錄】準備傳送 Payload 至 POST /api/spaces/' + currentSpaceId + '/transactions:', { type, amount, date, category, desc });
+            
+            // TODO: 組員只需在此處加上 fetch() 送到後端，隨後重新 loadTransactions() 即可！
+            alert('記帳成功（此處已預留 API 接口給組員接線）！');
+        }
+
+        // 對應 items.js 的 POST 新增共用物品
+        async function addSharedItem() {
+            const name = document.getElementById('itemName').value;
+            const price = document.getElementById('itemPrice').value;
+            const qty = document.getElementById('itemQty').value;
+            const buyer = document.getElementById('itemBuyer').value;
+            const holder = document.getElementById('itemHolder').value;
+
+            console.log('【發送公共財項目】準備傳送 Payload 至 POST /api/spaces/' + currentSpaceId + '/items:', { name, price, qty, buyer, holder });
+            alert('公共財新增成功！後端將自動依房間人數建立分攤債務紀錄。');
+        }
+
+        // 對應 debts.js 的 POST /:debtId/pay 還款確認
+        async function payDebt(debtId) {
+            console.log(`【執行債務還款】準備發送請求至 POST /api/spaces/${currentSpaceId}/debts/${debtId}/pay`);
+            alert(`已向後端送出還款申請！債務編號 #${debtId} 結清後狀態會自動更新。`);
+        }
+
+        // 對應 debts.js 的 POST 手動補登個人債務
+        async function addManualDebt() {
+            const debtor = document.getElementById('debtorId').value;
+            const creditor = document.getElementById('creditorId').value;
+            const amount = document.getElementById('debtAmount').value;
+            const reason = document.getElementById('debtReason').value;
+
+            console.log('【手動補登債務】發送至 POST /api/spaces/' + currentSpaceId + '/debts:', { debtor, creditor, amount, reason });
+            alert('私人債務補登成功！');
+        }
+
+        // 對應 budgets.js 的 POST 設定預算條
+        async function addBudget() {
+            const name = document.getElementById('budgetName').value;
+            const amount = document.getElementById('budgetAmountInput').value;
+            const category = document.getElementById('budgetCategory').value;
+            const start = document.getElementById('budgetStart').value;
+            const end = document.getElementById('budgetEnd').value;
+
+            console.log('【設定新預算】發送至 POST /api/spaces/' + currentSpaceId + '/budgets:', { name, amount, category, start, end });
+            alert('預算與監控進度設定成功！');
+        }
+    </script>
+</body>
+</html>
