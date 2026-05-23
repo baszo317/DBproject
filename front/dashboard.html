@@ -136,6 +136,31 @@
 </div>
 
 <script>
+    async function deleteSpace(e, spaceId, spaceName) {
+    e.stopPropagation();
+    if (!confirm(`確定要刪除「${spaceName}」嗎？\n此操作無法復原，空間內所有資料將一併刪除。`)) return;
+    try {
+        const res = await fetch(`${API}/spaces/${spaceId}`, {
+            method: 'DELETE', headers: authHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || '刪除失敗'); return; }
+        loadSpaces();
+    } catch (err) { alert('無法連線到伺服器'); }
+}
+
+async function leaveSpace(e, spaceId, spaceName) {
+    e.stopPropagation();
+    if (!confirm(`確定要離開「${spaceName}」嗎？`)) return;
+    try {
+        const res = await fetch(`${API}/spaces/${spaceId}/members/${user.user_id}`, {
+            method: 'DELETE', headers: authHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || '離開失敗'); return; }
+        loadSpaces();
+    } catch (err) { alert('無法連線到伺服器'); }
+}
     const API = 'http://localhost:3000/api';
     let token = localStorage.getItem('split_token');
     let currentTab = 'create';
@@ -175,15 +200,21 @@
             const card = document.createElement('div');
             card.className = `space-card ${s.role === 'owner' ? 'owner' : ''}`;
             card.innerHTML = `
-                <div>
-                    <div class="space-name">${s.space_name}</div>
-                    <div class="space-meta">
-                        <span class="space-type">${s.role === 'owner' ? '擁有者' : '成員'}</span>
-                        <span class="space-members">${s.member_count} 人</span>
-                    </div>
-                </div>
-                ${s.role === 'owner' ? `<div class="invite-btn" onclick="copyInvite(event,'${s.space_id}')">📋 複製邀請碼</div>` : ''}
-            `;
+    <div>
+        <div class="space-name">${s.space_name}</div>
+        <div class="space-meta">
+            <span class="space-type">${s.role === 'owner' ? '擁有者' : '成員'}</span>
+            <span class="space-members">${s.member_count} 人</span>
+        </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+        ${s.role === 'owner' ? `<div class="invite-btn" onclick="copyInvite(event,'${s.space_id}')">📋 複製邀請碼</div>` : ''}
+        ${s.role === 'owner'
+            ? `<div class="invite-btn" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.2);color:#fca5a5;" onclick="deleteSpace(event,'${s.space_id}','${s.space_name}')">🗑 刪除</div>`
+            : `<div class="invite-btn" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.2);color:#fca5a5;" onclick="leaveSpace(event,'${s.space_id}','${s.space_name}')">離開</div>`
+        }
+    </div>
+`;
             grid.appendChild(card);
         });
 
@@ -218,12 +249,16 @@
         document.getElementById('msg').className = 'msg';
     }
 
-    function closeModal() {
-        document.getElementById('spaceModal').classList.remove('open');
-        document.getElementById('newSpaceName').value = '';
-        document.getElementById('inviteCodeInput').value = '';
-        document.getElementById('msg').className = 'msg';
-    }
+   function closeModal() {
+    document.getElementById('spaceModal').classList.remove('open');
+    document.getElementById('newSpaceName').value = '';
+    document.getElementById('inviteCodeInput').value = '';
+    document.getElementById('isPublic').checked = false;
+    document.getElementById('msg').className = 'msg';
+    document.getElementById('modalConfirmBtn').disabled = false;
+    document.getElementById('modalConfirmBtn').textContent = '建立';
+    switchTab('create');
+}
 
     function showModalMsg(text, type) {
         const el = document.getElementById('msg');
