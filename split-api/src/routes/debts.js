@@ -69,7 +69,7 @@ router.post(
   validate,
   async (req, res, next) => {
     const { debtor_id, original_amount, currency = 'TWD', visibility = 'public' } = req.body;
-    const creditorId = req.user.user_id;
+    const creditorId = req.body.creditor_id || req.user.user_id;
 
     if (parseInt(debtor_id) === creditorId) {
       return res.status(400).json({ success: false, message: '不可建立與自己的債務' });

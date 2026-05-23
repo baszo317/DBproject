@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS Spaces (
     created_by  BIGINT       NOT NULL,
     is_public   BOOLEAN      DEFAULT FALSE,
     -- 改善: invite_code 從 20 延長為 64，減少暴力猜測風險
-    invite_code VARCHAR(64)  UNIQUE,
+    invite_code VARCHAR(128)  UNIQUE,
     created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
  
     CONSTRAINT fk_spaces_created_by
