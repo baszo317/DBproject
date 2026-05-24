@@ -412,6 +412,7 @@
             document.getElementById('navDebts').style.display = 'none';
 
             loadTransactions();
+            loadDebts();
             loadBudgets();
             return;
         }
@@ -620,17 +621,24 @@
     // ════════════════════════════════════════════
     //  債務追蹤
     // ════════════════════════════════════════════
-    async function loadDebts() {
-        try {
-            const res  = await fetch(`${API}/spaces/${currentSpaceId}/debts`, { headers: authHeaders() });
-            const data = await res.json();
-            if (!res.ok) { document.getElementById('debtTableBody').innerHTML = `<tr><td colspan="7" class="empty-state">載入失敗</td></tr>`; return; }
-            const s = data.summary || {};
-            document.getElementById('debtSummaryDisplay').innerHTML =
-                `我欠別人：<strong style="color:#dc2626;">$${Number(s.i_owe||0).toLocaleString()}</strong> &nbsp;|&nbsp; 別人欠我：<strong style="color:#16a34a;">$${Number(s.owed_to_me||0).toLocaleString()}</strong>`;
-            renderDebts(data.debts || []);
-        } catch(e) { document.getElementById('debtTableBody').innerHTML = `<tr><td colspan="7" class="empty-state">伺服器連線失敗</td></tr>`; }
+async function loadDebts() {
+    try {
+        // 個人空間：查詢所有空間的債務
+        const url = isPersonal
+            ? `${API}/debts/all`
+            : `${API}/spaces/${currentSpaceId}/debts`;
+
+        const res  = await fetch(url, { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok) { document.getElementById('debtTableBody').innerHTML = `<tr><td colspan="7" class="empty-state">載入失敗：${data.message||''}</td></tr>`; return; }
+        const s = data.summary || {};
+        document.getElementById('debtSummaryDisplay').innerHTML =
+            `我欠別人：<strong style="color:#dc2626;">$${Number(s.i_owe||0).toLocaleString()}</strong> &nbsp;|&nbsp; 別人欠我：<strong style="color:#16a34a;">$${Number(s.owed_to_me||0).toLocaleString()}</strong>`;
+        renderDebts(data.debts || []);
+    } catch(e) {
+        document.getElementById('debtTableBody').innerHTML = `<tr><td colspan="7" class="empty-state">伺服器連線失敗</td></tr>`;
     }
+}
 
     function renderDebts(list) {
         const tbody = document.getElementById('debtTableBody');
@@ -646,7 +654,7 @@
                 <td>${escapeHtml(d.creditor_name)}</td>
                 <td>$${Number(d.original_amount).toLocaleString()}</td>
                 <td style="font-weight:700;color:#dc2626;">$${Number(d.remaining_amount).toLocaleString()}</td>
-                <td>${source}</td>
+                <td>${source}${isPersonal && d.space_name ? ` <small style="color:#888;">（${escapeHtml(d.space_name)}）</small>` : ''}</td>
                 <td style="font-weight:700;color:${statusColor};">${statusLabel}</td>
                 <td style="display:flex;gap:6px;flex-wrap:wrap;">
                     ${canSettle?`<button class="btn-action" onclick="openSettleModal(${d.debt_id},${d.remaining_amount})">確認還款</button>`:''}

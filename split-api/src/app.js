@@ -29,6 +29,7 @@ app.use('/api/auth',                                    authRoutes);
 app.use('/api/spaces',                                  spacesRoutes);
 app.use('/api/spaces/:spaceId/transactions',            transactionsRoutes);
 app.use('/api/spaces/:spaceId/items',                   itemsRoutes);
+app.use('/api/debts',                                   debtsRoutes);
 app.use('/api/spaces/:spaceId/debts',                   debtsRoutes);
 app.use('/api/spaces/:spaceId/budgets',                 budgetsRoutes);
 app.use('/api/spaces/:spaceId/categories',              categoriesRoutes);

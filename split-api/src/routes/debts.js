@@ -165,5 +165,40 @@ router.delete('/:debtId', authenticate, requireSpaceMember, async (req, res, nex
     next(err);
   }
 });
+// ─── GET /api/debts/all ── 查詢目前使用者所有空間的債務 ────────────────────
+router.get('/all', authenticate, async (req, res, next) => {
+  const userId = req.user.user_id;
+  try {
+    const [debts] = await pool.query(
+      `SELECT d.*,
+              creditor.username AS creditor_name,
+              debtor.username   AS debtor_name,
+              si.item_name      AS source_item_name,
+              s.space_name
+       FROM Debts d
+       JOIN Users creditor ON d.creditor_id = creditor.user_id
+       JOIN Users debtor   ON d.debtor_id   = debtor.user_id
+       JOIN Spaces s        ON d.space_id    = s.space_id
+       LEFT JOIN SharedItems si ON d.source_item_id = si.item_id AND si.deleted_at IS NULL
+       WHERE (d.creditor_id = ? OR d.debtor_id = ?)
+         AND d.deleted_at IS NULL
+       ORDER BY d.created_at DESC`,
+      [userId, userId]
+    );
 
+    const [[summary]] = await pool.query(
+      `SELECT
+         COALESCE(SUM(CASE WHEN debtor_id   = ? THEN remaining_amount END), 0) AS i_owe,
+         COALESCE(SUM(CASE WHEN creditor_id = ? THEN remaining_amount END), 0) AS owed_to_me
+       FROM Debts
+       WHERE (creditor_id = ? OR debtor_id = ?)
+         AND deleted_at IS NULL AND status != 'paid'`,
+      [userId, userId, userId, userId]
+    );
+
+    res.json({ success: true, debts, summary });
+  } catch (err) {
+    next(err);
+  }
+});
 module.exports = router;
