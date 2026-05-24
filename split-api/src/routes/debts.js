@@ -33,7 +33,7 @@ router.get('/', authenticate, requireSpaceMember, async (req, res, next) => {
        FROM Debts d
        JOIN Users creditor ON d.creditor_id    = creditor.user_id
        JOIN Users debtor   ON d.debtor_id      = debtor.user_id
-       LEFT JOIN SharedItems si ON d.source_item_id = si.item_id
+      LEFT JOIN SharedItems si ON d.source_item_id = si.item_id AND si.deleted_at IS NULL
        WHERE ${whereClauses.join(' AND ')}
        ORDER BY d.created_at DESC`,
       params

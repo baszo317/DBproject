@@ -70,7 +70,42 @@ router.post(
     }
   }
 );
-
+// ─── GET /api/spaces/personal ── 取得或自動建立個人空間 ────────────────────
+router.get('/personal', authenticate, async (req, res, next) => {
+  const userId = req.user.user_id;
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [existing] = await conn.query(
+      `SELECT s.space_id FROM Spaces s
+       JOIN SpaceUsers su ON s.space_id = su.space_id
+       WHERE su.user_id = ? AND s.space_name = '個人空間' AND su.role = 'owner'
+       LIMIT 1`,
+      [userId]
+    );
+    if (existing.length > 0) {
+      await conn.commit();
+      return res.json({ success: true, space_id: existing[0].space_id });
+    }
+    const inviteCode = crypto.randomBytes(32).toString('hex');
+    const [result] = await conn.query(
+      'INSERT INTO Spaces (space_name, created_by, is_public, invite_code) VALUES (?, ?, 0, ?)',
+      ['個人空間', userId, inviteCode]
+    );
+    const spaceId = result.insertId;
+    await conn.query(
+      "INSERT INTO SpaceUsers (space_id, user_id, role) VALUES (?, ?, 'owner')",
+      [spaceId, userId]
+    );
+    await conn.commit();
+    res.json({ success: true, space_id: spaceId });
+  } catch (err) {
+    await conn.rollback();
+    next(err);
+  } finally {
+    conn.release();
+  }
+});
 // ─── GET /api/spaces/:spaceId ── 取得單一空間詳情 ──────────────────────────
 router.get(
   '/:spaceId',
